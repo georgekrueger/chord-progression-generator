@@ -44,7 +44,7 @@
       border-radius: 10px;
       padding: 20px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
       gap: 20px;
       margin-bottom: 24px;
     }
@@ -53,6 +53,10 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+
+    .key-controls {
+      grid-column: 1 / -1;
     }
 
     label {
@@ -76,6 +80,10 @@
       display: flex;
       gap: 8px;
       align-items: center;
+    }
+
+    .row select {
+      min-width: 0;
     }
 
     .key-tags {
@@ -252,7 +260,7 @@
         <input type="number" id="bpm_input" min="40" max="240" value="110" />
       </div>
 
-      <div class="control-group" style="grid-column: span 2;">
+      <div class="control-group key-controls">
         <label>Active Keys & Modes (Select One or More)</label>
         <div class="row">
           <select id="root_select">
@@ -301,14 +309,14 @@
     const NOTE_NAMES = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
 
     const MODE_DEFINITIONS = {
-      major:          { label: "Major",          intervals:, numerals: ["I", "ii", "iii", "IV", "V", "vi", "vii°"] },
-      minor:          { label: "Minor",          intervals:, numerals: ["i", "ii°", "III", "iv", "v", "VI", "VII"] },
-      dorian:         { label: "Dorian",         intervals:, numerals: ["i", "ii", "III", "IV", "v", "vi°", "VII"] },
-      phrygian:       { label: "Phrygian",       intervals:, numerals: ["i", "II", "III", "iv", "v°", "VI", "vii"] },
-      lydian:         { label: "Lydian",         intervals:, numerals: ["I", "II", "iii", "#iv°", "V", "vi", "vii"] },
-      mixolydian:     { label: "Mixolydian",     intervals:, numerals: ["I", "ii", "iii°", "IV", "v", "vi", "VII"] },
-      locrian:        { label: "Locrian",        intervals:, numerals: ["i°", "II", "iii", "iv", "V", "VI", "vii"] },
-      harmonic_minor: { label: "Harmonic Minor", intervals:, numerals: ["i", "ii°", "III+", "iv", "V", "VI", "vii°"] }
+      major:          { label: "Major",          intervals: [0, 2, 4, 5, 7, 9, 11], numerals: ["I", "ii", "iii", "IV", "V", "vi", "vii°"] },
+      minor:          { label: "Minor",          intervals: [0, 2, 3, 5, 7, 8, 10], numerals: ["i", "ii°", "III", "iv", "v", "VI", "VII"] },
+      dorian:         { label: "Dorian",         intervals: [0, 2, 3, 5, 7, 9, 10], numerals: ["i", "ii", "III", "IV", "v", "vi°", "VII"] },
+      phrygian:       { label: "Phrygian",       intervals: [0, 1, 3, 5, 7, 8, 10], numerals: ["i", "II", "III", "iv", "v°", "VI", "vii"] },
+      lydian:         { label: "Lydian",         intervals: [0, 2, 4, 6, 7, 9, 11], numerals: ["I", "II", "iii", "#iv°", "V", "vi", "vii"] },
+      mixolydian:     { label: "Mixolydian",     intervals: [0, 2, 4, 5, 7, 9, 10], numerals: ["I", "ii", "iii°", "IV", "v", "vi", "VII"] },
+      locrian:        { label: "Locrian",        intervals: [0, 1, 3, 5, 6, 8, 10], numerals: ["i°", "II", "iii", "iv", "V", "VI", "vii"] },
+      harmonic_minor: { label: "Harmonic Minor", intervals: [0, 2, 3, 5, 7, 8, 11], numerals: ["i", "ii°", "III+", "iv", "V", "VI", "vii°"] }
     };
 
     const DENSITY_STEPS = [0.25, 0.5, 1, 2, 4];
@@ -341,7 +349,6 @@
         });
         container.appendChild(tag);
       });
-Use code with caution.
 }
 function build_diatonic_chord(root_pitch, mode_key, degree_index, use_sevenths) {
 const mode_data = MODE_DEFINITIONS[mode_key];
@@ -382,9 +389,9 @@ midi_notes[i] += 12;
 }
 }
 return {
-symbol: ${NOTE_NAMES[root_note % 12]}${suffix},
+symbol: `${NOTE_NAMES[root_note % 12]}${suffix}`,
 numeral: mode_data.numerals[degree_index],
-key_label: ${NOTE_NAMES[root_pitch]} ${mode_data.label},
+key_label: `${NOTE_NAMES[root_pitch]} ${mode_data.label}`,
 midi_notes
 };
 }
@@ -436,7 +443,7 @@ const bar_start = bar_idx * 4;
 const bar_end = bar_start + 4;
 const bar_el = document.createElement("div");
 bar_el.className = "bar";
-bar_el.innerHTML = <div class="bar-header"><span>Bar ${bar_idx + 1}</span></div> <div class="bar-slots"></div>;
+bar_el.innerHTML = `<div class="bar-header"><span>Bar ${bar_idx + 1}</span></div><div class="bar-slots"></div>`;
 const slots_container = bar_el.querySelector(".bar-slots");
 const overlapping = current_events.filter(
 ev => ev.start_beat < bar_end && (ev.start_beat + ev.duration_beats) > bar_start
@@ -448,13 +455,13 @@ const beats_in_bar = overlap_end - overlap_start;
 const is_continuation = ev.start_beat < bar_start;
 const slot = document.createElement("div");
 slot.className = "chord-slot" + (is_continuation ? " continuation" : "");
-slot.style.flex = ${beats_in_bar};
+slot.style.flex = `${beats_in_bar}`;
 slot.dataset.eventId = ev.id;
 if (is_continuation) {
-slot.innerHTML = <div class="chord-name">(${ev.symbol})</div> <div class="chord-meta">held</div>;
+slot.innerHTML = `<div class="chord-name">(${ev.symbol})</div><div class="chord-meta">held</div>`;
 } else {
-const show_key = active_keys.length > 1 ?  · ${ev.key_label} : "";
-slot.innerHTML = <div class="chord-name">${ev.symbol}</div> <div class="chord-meta">${ev.numeral}${show_key}</div>;
+const show_key = active_keys.length > 1 ? ` · ${ev.key_label}` : "";
+slot.innerHTML = `<div class="chord-name">${ev.symbol}</div><div class="chord-meta">${ev.numeral}${show_key}</div>`;
 }
 slots_container.appendChild(slot);
 });
@@ -494,7 +501,7 @@ const duration_sec = ev.duration_beats * sec_per_beat;
 play_chord_notes(ev.midi_notes, now + start_offset_sec, duration_sec);
 const highlight_timer = setTimeout(() => {
 document.querySelectorAll(".chord-slot").forEach(el => el.classList.remove("playing"));
-document.querySelectorAll(.chord-slot[data-event-id="${ev.id}"]).forEach(el => {
+document.querySelectorAll(`.chord-slot[data-event-id="${ev.id}"]`).forEach(el => {
 el.classList.add("playing");
 });
 }, start_offset_sec * 1000);
